@@ -101,6 +101,54 @@ class TopUpCrudTest extends TestCase
             ->assertSessionHasErrors(['produk_topup_id', 'jumlah']);
     }
 
+    public function test_custom_validation_messages_are_returned(): void
+    {
+        $this->post(route('pelanggan.store'), [
+            'nama' => '',
+            'email' => 'bukan-email',
+            'no_telepon' => 'abc',
+        ])->assertSessionHasErrors([
+            'nama' => 'Nama pelanggan wajib diisi.',
+            'email' => 'Format email pelanggan tidak valid.',
+            'no_telepon' => 'Nomor telepon hanya boleh berisi angka, spasi, +, -, titik, dan tanda kurung.',
+        ]);
+
+        $this->from(route('home'))
+            ->post(route('pemesanan.place'), [
+                'nama' => '',
+                'email' => 'bukan-email',
+                'no_telepon' => '081234567890',
+                'produk_topup_id' => 999,
+                'user_id_game' => '',
+                'zone_id_game' => '',
+                'jumlah' => 0,
+            ])
+            ->assertSessionHasErrors([
+                'nama' => 'Nama pelanggan wajib diisi.',
+                'email' => 'Format email tidak valid.',
+                'produk_topup_id' => 'Produk top up yang dipilih tidak tersedia.',
+                'jumlah' => 'Jumlah pembelian minimal 1.',
+            ]);
+
+        $this->post(route('produk-topup.store'), [
+            'kode_produk' => 'XX',
+            'jumlah_diamond' => 0,
+            'harga' => 0,
+        ])->assertSessionHasErrors([
+            'kode_produk' => 'Kode Produk harus menggunakan format DM diikuti minimal 2 angka, contohnya DM86 atau DM172.',
+            'jumlah_diamond' => 'Jumlah diamond minimal 1.',
+            'harga' => 'Harga minimal Rp1.',
+        ]);
+
+        $this->post(route('produk-topup.store'), [
+            'kode_produk' => 'DM86',
+            'jumlah_diamond' => 'seratus',
+            'harga' => '75000',
+        ])->assertSessionHasErrors([
+            'jumlah_diamond' => 'Jumlah diamond harus berupa angka bulat.',
+        ]);
+    }
+
     public function test_customer_product_and_order_crud_routes_work(): void
     {
         $this->post(route('pelanggan.store'), [

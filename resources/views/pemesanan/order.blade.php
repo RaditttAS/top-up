@@ -5,7 +5,7 @@
 @section('content')
 <div class="card shadow-sm mb-4">
     <div class="card-body p-4">
-        <form action="{{ route('pemesanan.place') }}" method="POST">
+        <form action="{{ route('pemesanan.place') }}" method="POST" novalidate>
             @csrf
 
             <div class="border rounded p-4 mb-4 bg-light-subtle">

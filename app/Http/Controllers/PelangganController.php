@@ -35,6 +35,14 @@ class PelangganController extends Controller
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', 'unique:pelanggan,email'],
             'no_telepon' => ['required', 'string', 'max:20', 'regex:/^[0-9+().\-\s]+$/'],
+        ], [
+            'nama.required' => 'Nama pelanggan wajib diisi.',
+            'nama.max' => 'Nama pelanggan maksimal :max karakter.',
+            'email.required' => 'Email pelanggan wajib diisi.',
+            'email.email' => 'Format email pelanggan tidak valid.',
+            'email.unique' => 'Email pelanggan sudah terdaftar.',
+            'no_telepon.required' => 'Nomor telepon wajib diisi.',
+            'no_telepon.regex' => 'Nomor telepon hanya boleh berisi angka, spasi, +, -, titik, dan tanda kurung.',
         ]);
 
         Pelanggan::create($validated);
@@ -53,6 +61,14 @@ class PelangganController extends Controller
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', Rule::unique('pelanggan', 'email')->ignore($pelanggan->id)],
             'no_telepon' => ['required', 'string', 'max:20', 'regex:/^[0-9+().\-\s]+$/'],
+        ], [
+            'nama.required' => 'Nama pelanggan wajib diisi.',
+            'nama.max' => 'Nama pelanggan maksimal :max karakter.',
+            'email.required' => 'Email pelanggan wajib diisi.',
+            'email.email' => 'Format email pelanggan tidak valid.',
+            'email.unique' => 'Email pelanggan sudah terdaftar.',
+            'no_telepon.required' => 'Nomor telepon wajib diisi.',
+            'no_telepon.regex' => 'Nomor telepon hanya boleh berisi angka, spasi, +, -, titik, dan tanda kurung.',
         ]);
 
         $pelanggan->update($validated);

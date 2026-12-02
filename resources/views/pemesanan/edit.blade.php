@@ -5,7 +5,7 @@
 @section('content')
 <div class="card"><div class="card-body">
     <h1 class="h3 mb-3">Edit Pemesanan</h1>
-    <form action="{{ route('pemesanan.update', $pemesanan) }}" method="POST">
+    <form action="{{ route('pemesanan.update', $pemesanan) }}" method="POST" novalidate>
         @csrf @method('PUT')
         @include('pemesanan._form')
         <button class="btn btn-primary" type="submit">Simpan Perubahan</button>

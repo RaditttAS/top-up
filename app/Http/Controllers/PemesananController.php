@@ -77,6 +77,22 @@ class PemesananController extends Controller
             'user_id_game' => ['required', 'string', 'max:30'],
             'zone_id_game' => ['required', 'string', 'max:20'],
             'jumlah' => ['required', 'integer', 'min:1', 'max:100000'],
+        ], [
+            'nama.required' => 'Nama pelanggan wajib diisi.',
+            'nama.max' => 'Nama pelanggan maksimal :max karakter.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.max' => 'Email maksimal :max karakter.',
+            'no_telepon.required' => 'Nomor telepon wajib diisi.',
+            'no_telepon.regex' => 'Nomor telepon hanya boleh berisi angka, spasi, +, -, titik, dan tanda kurung.',
+            'produk_topup_id.required' => 'Produk top up wajib dipilih.',
+            'produk_topup_id.exists' => 'Produk top up yang dipilih tidak tersedia.',
+            'user_id_game.required' => 'ID game wajib diisi.',
+            'zone_id_game.required' => 'Server game wajib diisi.',
+            'jumlah.required' => 'Jumlah pembelian wajib diisi.',
+            'jumlah.integer' => 'Jumlah pembelian harus berupa angka bulat.',
+            'jumlah.min' => 'Jumlah pembelian minimal :min.',
+            'jumlah.max' => 'Jumlah pembelian maksimal :max.',
         ]);
 
         $produk = ProdukTopUp::findOrFail($validated['produk_topup_id']);
@@ -156,6 +172,22 @@ class PemesananController extends Controller
             'zone_id_game' => ['required', 'string', 'max:20'],
             'jumlah' => ['required', 'integer', 'min:1', 'max:100000'],
             'status' => ['required', Rule::in(self::STATUSES)],
+        ], [
+            'kode_pesanan.required' => 'Kode pemesanan wajib diisi.',
+            'kode_pesanan.max' => 'Kode pemesanan maksimal :max karakter.',
+            'kode_pesanan.unique' => 'Kode pemesanan sudah digunakan.',
+            'pelanggan_id.required' => 'Pelanggan wajib dipilih.',
+            'pelanggan_id.exists' => 'Pelanggan yang dipilih tidak tersedia.',
+            'produk_topup_id.required' => 'Produk top up wajib dipilih.',
+            'produk_topup_id.exists' => 'Produk top up yang dipilih tidak tersedia.',
+            'user_id_game.required' => 'ID game wajib diisi.',
+            'zone_id_game.required' => 'Server game wajib diisi.',
+            'jumlah.required' => 'Jumlah paket wajib diisi.',
+            'jumlah.integer' => 'Jumlah paket harus berupa angka bulat.',
+            'jumlah.min' => 'Jumlah paket minimal :min.',
+            'jumlah.max' => 'Jumlah paket maksimal :max.',
+            'status.required' => 'Status pemesanan wajib dipilih.',
+            'status.in' => 'Status pemesanan tidak valid.',
         ]);
     }
 }

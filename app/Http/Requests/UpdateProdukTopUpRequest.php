@@ -32,14 +32,17 @@ class UpdateProdukTopUpRequest extends FormRequest
     {
         return [
             'kode_produk.required' => 'Kode produk wajib diisi.',
+            'kode_produk.string' => 'Kode produk harus berupa teks.',
             'kode_produk.max' => 'Kode produk maksimal :max karakter.',
             'kode_produk.unique' => 'Kode produk sudah digunakan oleh produk lain.',
             'jumlah_diamond.required' => 'Jumlah diamond wajib diisi.',
             'jumlah_diamond.integer' => 'Jumlah diamond harus berupa angka bulat.',
             'jumlah_diamond.min' => 'Jumlah diamond minimal :min.',
+            'jumlah_diamond.max' => 'Jumlah diamond maksimal :max.',
             'harga.required' => 'Harga wajib diisi.',
             'harga.integer' => 'Harga harus berupa angka bulat.',
             'harga.min' => 'Harga minimal Rp:min.',
+            'harga.max' => 'Harga maksimal Rp:max.',
         ];
     }
 
