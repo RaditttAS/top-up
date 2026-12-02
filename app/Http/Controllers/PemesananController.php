@@ -35,8 +35,6 @@ class PemesananController extends Controller
 
     public function show(Pemesanan $pemesanan): View
     {
-        $pemesanan->load(['pelanggan', 'produkTopUp']);
-
         return view('pemesanan.show', compact('pemesanan'));
     }
 
