@@ -10,8 +10,7 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        $email = env('ADMIN_EMAIL', 'admin@topup.test');
-        $password = env('ADMIN_PASSWORD');
+        $password = config('admin.password');
 
         if (! filled($password)) {
             throw new RuntimeException(
@@ -20,9 +19,9 @@ class AdminSeeder extends Seeder
         }
 
         User::updateOrCreate(
-            ['email' => $email],
+            ['email' => config('admin.email')],
             [
-                'name' => env('ADMIN_NAME', 'Administrator'),
+                'name' => config('admin.name'),
                 // Model User menggunakan cast hashed untuk mengamankan password.
                 'password' => $password,
                 'role' => 'admin',
