@@ -27,6 +27,10 @@
                         <button type="submit" class="btn btn-sm btn-outline-light">Logout</button>
                     </form>
                 </div>
+            @else
+                <a class="btn btn-sm btn-outline-light ms-auto" href="{{ route('admin.login') }}">
+                    Login Admin
+                </a>
             @endif
         </div>
     </nav>
