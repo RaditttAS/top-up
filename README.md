@@ -1,6 +1,6 @@
 # Aplikasi Manajemen Top Up Game
 
-Aplikasi Laravel untuk menampilkan form pemesanan top up serta mengelola data pemesanan, pelanggan, dan produk top up.
+Aplikasi Laravel untuk menampilkan form pemesanan top up secara publik dan menyediakan panel administrator untuk mengelola data pelanggan, pemesanan, serta produk top up.
 
 ## Rancangan ERD
 
@@ -44,23 +44,45 @@ Satu pelanggan atau produk dapat memiliki banyak pemesanan. Harga satuan dan tot
 
 ## Menjalankan aplikasi
 
-1. Install dependency: `composer install`
-2. Salin `.env.example` menjadi `.env`, lalu atur koneksi database.
-3. Buat application key: `php artisan key:generate`
-4. Jalankan migrasi dan data contoh: `php artisan migrate --seed`
-5. Jalankan aplikasi: `php artisan serve`
+1. Install dependency: \`composer install\`.
+2. Salin \`.env.example\` menjadi \`.env\`, lalu sesuaikan konfigurasi database.
+3. Isi \`ADMIN_NAME\`, \`ADMIN_EMAIL\`, dan \`ADMIN_PASSWORD\` pada \`.env\`. Gunakan password yang kuat dan jangan mengunggah file \`.env\` ke GitHub.
+4. Buat application key: \`php artisan key:generate\`.
+5. Jalankan migration dan seeder: \`php artisan migrate --seed\`.
+6. Jalankan aplikasi: \`php artisan serve\`.
 
-Konfigurasi default memakai SQLite. Atur `DB_CONNECTION` dan variabel database terkait di `.env` bila menggunakan MySQL.
+Konfigurasi database contoh menggunakan SQLite. Atur \`DB_CONNECTION\` dan variabel database terkait di \`.env\` bila menggunakan MySQL.
 
-Seeder tiap tabel tersedia secara terpisah di `database/seeders`: `PelangganSeeder`, `ProdukTopUpSeeder`, dan `PemesananSeeder`. `DatabaseSeeder` menjalankannya sesuai urutan dependensi. Untuk menjalankan seeder tertentu, gunakan `php artisan db:seed --class=PelangganSeeder` (ganti nama class sesuai seeder).
+Seeder tersedia pada \`database/seeders\`: \`AdminSeeder\`, \`PelangganSeeder\`, \`ProdukTopUpSeeder\`, dan \`PemesananSeeder\`. \`DatabaseSeeder\` menjalankannya sesuai urutan dependensi. \`AdminSeeder\` mengambil kredensial dari konfigurasi \`config/admin.php\`, yang nilainya berasal dari variabel \`.env\`. Seeder akan menolak dijalankan jika \`ADMIN_PASSWORD\` belum diisi.
+
+## Panel admin dan autentikasi
+
+- Form pemesanan pelanggan tersedia secara publik melalui \`/\` dan \`/skinku\`. Pelanggan tidak perlu membuat akun atau login untuk membuat pesanan melalui \`POST /pesan\`.
+- Halaman login khusus admin tersedia di \`/admin/login\`.
+- Setelah login berhasil, admin diarahkan ke halaman daftar pemesanan di \`/admin/pemesanan\`.
+- Pengelolaan pemesanan tersedia di \`/admin/pemesanan\`.
+- Pengelolaan pelanggan tersedia di \`/admin/pelanggan\`.
+- Pengelolaan produk top up tersedia di \`/admin/produk-topup\`.
+- Semua route CRUD dikelompokkan di bawah middleware \`auth\` dan middleware khusus \`admin\`. Pengguna yang belum login diarahkan ke login admin, sedangkan akun yang login tetapi bukan admin mendapatkan respons 403.
+- Login menggunakan email dan password, \`Auth::attempt()\`, validasi input, regenerasi session setelah berhasil, serta pembatasan percobaan login.
+- Logout menggunakan formulir HTTP POST dengan \`@csrf\`, kemudian menjalankan \`Auth::logout()\`, invalidasi session, dan regenerasi token CSRF.
+- Tidak tersedia registrasi akun admin dari halaman publik.
 
 ## Halaman aplikasi
 
-- `/skinku` menampilkan form pemesanan top up (`/` mengarah ke halaman ini). Produk yang tersedia di form ini berasal dari tabel produk top up.
-- `/pemesanan`, `/pelanggan`, dan `/produk-topup` menyediakan CRUD masing-masing tabel.
-- Pemesanan dari halaman awal akan menyimpan data pelanggan (berdasarkan email) dan pemesanannya.
-- Data pelanggan atau produk yang sudah dipakai dalam pemesanan tidak dapat dihapus.
+- \`/skinku\` menampilkan formulir pemesanan top up. Produk yang tersedia diambil dari tabel produk top up.
+- \`/admin/pemesanan\`, \`/admin/pelanggan\`, dan \`/admin/produk-topup\` menyediakan CRUD masing-masing tabel yang hanya dapat digunakan admin.
+- Pemesanan yang dibuat melalui halaman publik akan menyimpan data pelanggan berdasarkan email dan data pemesanannya.
+- Data pelanggan atau produk yang sudah digunakan dalam pemesanan tidak dapat dihapus.
 
 Setiap form memiliki validasi, dan pesan keberhasilan atau kesalahan ditampilkan pada halaman.
 
-Jalankan pengujian dengan `php artisan test`.
+## Pengujian
+
+Jalankan seluruh pengujian dengan:
+
+\`\`\`bash
+php artisan test
+\`\`\`
+
+Feature test mencakup login admin, login gagal, penolakan akun non-admin, logout, proteksi route CRUD, serta proses pemesanan publik tanpa login.
