@@ -13,12 +13,6 @@
                     <p class="text-secondary mb-0">Masuk untuk mengelola data SkinKu.</p>
                 </div>
 
-                @if (session('status'))
-                    <div class="alert alert-success" role="status">
-                        {{ session('status') }}
-                    </div>
-                @endif
-
                 <form method="POST" action="{{ route('admin.login.process') }}">
                     @csrf
 
