@@ -65,7 +65,7 @@ Seeder tersedia pada direktori `database/seeders`: `AdminSeeder`, `PelangganSeed
 - Pengelolaan pemesanan tersedia di `/admin/pemesanan`.
 - Pengelolaan pelanggan tersedia di `/admin/pelanggan`.
 - Pengelolaan produk top up tersedia di `/admin/produk-topup`.
-- Semua route CRUD dikelompokkan di bawah middleware `auth` dan middleware khusus `admin`. Pengguna yang belum login diarahkan ke login admin, sedangkan akun yang login tetapi bukan admin mendapatkan respons 403.
+- Semua route CRUD dikelompokkan di bawah middleware `auth` dan middleware khusus `admin`. Pengguna yang belum login diarahkan ke login admin, sedangkan akun yang login tetapi bukan admin mendapatkan respons 403 jika mencoba mengakses halaman pengelolaan.
 - Login menggunakan email dan password, `Auth::attempt()`, validasi input, regenerasi session setelah berhasil, serta pembatasan percobaan login.
 - Logout menggunakan formulir HTTP POST dengan `@csrf`, kemudian menjalankan `Auth::logout()`, invalidasi session, dan regenerasi token CSRF.
 - Tidak tersedia registrasi akun admin dari halaman publik.
