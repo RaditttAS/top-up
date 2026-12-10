@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Pelanggan;
 use App\Models\Pemesanan;
 use App\Models\ProdukTopUp;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -12,16 +13,40 @@ class TopUpCrudTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_order_form_and_crud_pages_are_available(): void
+    private function loginAsAdmin(): User
+    {
+        $admin = User::create([
+            'name' => 'Admin Test',
+            'email' => 'admin-test@example.com',
+            'password' => 'password-test',
+            'role' => 'admin',
+        ]);
+
+        $this->actingAs($admin);
+
+        return $admin;
+    }
+
+    public function test_customer_order_form_is_public_but_crud_pages_require_admin(): void
     {
         $this->get('/')->assertRedirect(route('home'));
         $this->get(route('home'))->assertOk();
+
+        $this->get(route('pemesanan.index'))
+            ->assertRedirect(route('admin.login'));
+        $this->get(route('pelanggan.index'))
+            ->assertRedirect(route('admin.login'));
+        $this->get(route('produk-topup.index'))
+            ->assertRedirect(route('admin.login'));
+
+        $this->loginAsAdmin();
+
         $this->get(route('pemesanan.index'))->assertOk();
         $this->get(route('pelanggan.index'))->assertOk();
         $this->get(route('produk-topup.index'))->assertOk();
     }
 
-    public function test_customer_and_order_can_be_created_from_order_form(): void
+    public function test_customer_and_order_can_be_created_from_public_order_form_without_login(): void
     {
         $produk = ProdukTopUp::create([
             'kode_produk' => 'DM99',
@@ -49,9 +74,10 @@ class TopUpCrudTest extends TestCase
             'pelanggan_id' => $pelanggan->id,
             'status' => 'menunggu_pembayaran',
         ]);
+        $this->assertGuest();
     }
 
-    public function test_order_validation_rules_are_applied(): void
+    public function test_order_validation_rules_are_applied_on_public_form(): void
     {
         $pelanggan = Pelanggan::create([
             'nama' => 'Andi',
@@ -76,7 +102,7 @@ class TopUpCrudTest extends TestCase
             'status' => 'menunggu_pembayaran',
         ]);
 
-        $this->from(route('pemesanan.index'))
+        $this->from(route('home'))
             ->post(route('pemesanan.place'), [
                 'nama' => 'Sinta',
                 'email' => 'sinta@example.com',
@@ -86,9 +112,9 @@ class TopUpCrudTest extends TestCase
                 'zone_id_game' => '123',
                 'jumlah' => 1,
             ])
-                ->assertRedirect(route('home'));
+            ->assertRedirect(route('home'));
 
-        $this->from(route('pemesanan.index'))
+        $this->from(route('home'))
             ->post(route('pemesanan.place'), [
                 'nama' => 'Sinta',
                 'email' => 'sinta@example.com',
@@ -101,8 +127,10 @@ class TopUpCrudTest extends TestCase
             ->assertSessionHasErrors(['produk_topup_id', 'jumlah']);
     }
 
-    public function test_custom_validation_messages_are_returned(): void
+    public function test_custom_validation_messages_are_returned_for_admin_crud(): void
     {
+        $this->loginAsAdmin();
+
         $this->post(route('pelanggan.store'), [
             'nama' => '',
             'email' => 'bukan-email',
@@ -149,8 +177,10 @@ class TopUpCrudTest extends TestCase
         ]);
     }
 
-    public function test_customer_product_and_order_crud_routes_work(): void
+    public function test_customer_product_and_order_crud_routes_work_for_admin(): void
     {
+        $this->loginAsAdmin();
+
         $this->post(route('pelanggan.store'), [
             'nama' => 'Budi',
             'email' => 'budi@example.com',
@@ -219,5 +249,19 @@ class TopUpCrudTest extends TestCase
             ->assertRedirect(route('pelanggan.index'));
         $this->delete(route('produk-topup.destroy', $produk))
             ->assertRedirect(route('produk-topup.index'));
+    }
+
+    public function test_authenticated_non_admin_cannot_open_admin_crud_pages(): void
+    {
+        $customer = User::create([
+            'name' => 'Customer Account',
+            'email' => 'customer@example.com',
+            'password' => 'password-test',
+            'role' => 'customer',
+        ]);
+
+        $this->actingAs($customer)
+            ->get(route('pemesanan.index'))
+            ->assertForbidden();
     }
 }
