@@ -88,3 +88,20 @@ php artisan test
 ```
 
 Feature test mencakup login admin, login gagal, penolakan akun non-admin, logout, proteksi route CRUD, serta proses pemesanan publik tanpa login.
+
+
+## Otorisasi administrator
+
+Panel pengelolaan dilindungi oleh kombinasi middleware \`auth\` dan middleware khusus \`admin\`. Middleware memastikan hanya akun dengan \`role = admin\` yang dapat memasuki area \`/admin/*\`. Setelah itu, Policy menilai izin untuk setiap aksi berdasarkan model yang dikelola.
+
+| Data | Lihat daftar/detail | Tambah | Ubah | Hapus |
+|---|---|---|---|---|
+| Pelanggan | Admin | Ditolak | Admin | Admin |
+| Pemesanan | Admin | Ditolak | Admin | Admin |
+| Produk Top Up | Admin | Admin | Admin | Admin |
+
+Data pelanggan dan pemesanan tidak dapat dibuat dari panel admin. Keduanya terbentuk melalui formulir order publik di \`/skinku\` dan proses \`POST /pesan\`. Admin hanya dapat melihat, mengubah, dan menghapus data yang sudah terbentuk. Produk top up tetap dapat dikelola melalui seluruh operasi CRUD oleh admin.
+
+Policy disimpan di \`app/Policies\` dan didaftarkan pada \`AppServiceProvider\`. Controller memanggil \`Gate::authorize()\` sebelum menjalankan operasi, sehingga request yang tidak diizinkan ditolak dengan HTTP 403. Direktif Blade \`@can\` digunakan agar tombol yang tidak diizinkan tidak ditampilkan; penyembunyian tombol ini hanya untuk antarmuka dan bukan pengganti pemeriksaan server-side.
+
+Feature test mencakup larangan membuat pelanggan dan pemesanan dari panel admin, keberhasilan pengelolaan produk, serta penolakan akses akun non-admin. Jalankan pengujian menggunakan \`php artisan test\`.

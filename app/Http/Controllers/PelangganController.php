@@ -7,11 +7,14 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Gate;
 
 class PelangganController extends Controller
 {
     public function index(): View
     {
+        Gate::authorize('viewAny', Pelanggan::class);
+
         $pelanggan = Pelanggan::withCount('pemesanan')->latest()->get();
 
         return view('pelanggan.index', compact('pelanggan'));
@@ -19,11 +22,15 @@ class PelangganController extends Controller
 
     public function create(): View
     {
+        Gate::authorize('create', Pelanggan::class);
+
         return view('pelanggan.create');
     }
 
     public function show(Pelanggan $pelanggan): View
     {
+        Gate::authorize('view', $pelanggan);
+
         $pelanggan->load('pemesanan.produkTopUp');
 
         return view('pelanggan.show', compact('pelanggan'));
@@ -31,6 +38,8 @@ class PelangganController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        Gate::authorize('create', Pelanggan::class);
+
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', 'unique:pelanggan,email'],
@@ -52,11 +61,15 @@ class PelangganController extends Controller
 
     public function edit(Pelanggan $pelanggan): View
     {
+        Gate::authorize('update', $pelanggan);
+
         return view('pelanggan.edit', compact('pelanggan'));
     }
 
     public function update(Request $request, Pelanggan $pelanggan): RedirectResponse
     {
+        Gate::authorize('update', $pelanggan);
+
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', Rule::unique('pelanggan', 'email')->ignore($pelanggan->id)],
@@ -78,6 +91,8 @@ class PelangganController extends Controller
 
     public function destroy(Pelanggan $pelanggan): RedirectResponse
     {
+        Gate::authorize('delete', $pelanggan);
+
         if ($pelanggan->pemesanan()->exists()) {
             return back()->with('error', 'Pelanggan tidak dapat dihapus karena masih memiliki pemesanan.');
         }

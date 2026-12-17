@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Gate;
 
 class PemesananController extends Controller
 {
@@ -23,6 +24,8 @@ class PemesananController extends Controller
 
     public function index(): View
     {
+        Gate::authorize('viewAny', Pemesanan::class);
+
         $pemesanan = Pemesanan::with(['pelanggan', 'produkTopUp'])->latest()->get();
 
         return view('pemesanan.index', compact('pemesanan'));
@@ -30,16 +33,22 @@ class PemesananController extends Controller
 
     public function create(): View
     {
+        Gate::authorize('create', Pemesanan::class);
+
         return view('pemesanan.create', $this->formData());
     }
 
     public function show(Pemesanan $pemesanan): View
     {
+        Gate::authorize('view', $pemesanan);
+
         return view('pemesanan.show', compact('pemesanan'));
     }
 
     public function store(Request $request): RedirectResponse
     {
+        Gate::authorize('create', Pemesanan::class);
+
         $validated = $this->validateOrder($request);
         $produk = ProdukTopUp::findOrFail($validated['produk_topup_id']);
         $validated['harga_satuan'] = $produk->harga;
@@ -52,6 +61,8 @@ class PemesananController extends Controller
 
     public function edit(Pemesanan $pemesanan): View
     {
+        Gate::authorize('update', $pemesanan);
+
         return view('pemesanan.edit', array_merge(
             $this->formData(),
             compact('pemesanan')
@@ -129,6 +140,8 @@ class PemesananController extends Controller
 
     public function update(Request $request, Pemesanan $pemesanan): RedirectResponse
     {
+        Gate::authorize('update', $pemesanan);
+
         $validated = $this->validateOrder($request, $pemesanan);
         $produk = ProdukTopUp::findOrFail($validated['produk_topup_id']);
         $validated['harga_satuan'] = $produk->harga;
@@ -141,6 +154,8 @@ class PemesananController extends Controller
 
     public function destroy(Pemesanan $pemesanan): RedirectResponse
     {
+        Gate::authorize('delete', $pemesanan);
+
         $pemesanan->delete();
 
         return redirect()->route('pemesanan.index')->with('success', 'Pemesanan berhasil dihapus.');
