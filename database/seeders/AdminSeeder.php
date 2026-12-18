@@ -22,7 +22,6 @@ class AdminSeeder extends Seeder
             ['email' => config('admin.email')],
             [
                 'name' => config('admin.name'),
-                // Model User menggunakan cast hashed untuk mengamankan password.
                 'password' => $password,
                 'role' => 'admin',
             ]

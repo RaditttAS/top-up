@@ -27,7 +27,7 @@ class TopUpCrudTest extends TestCase
         return $admin;
     }
 
-    public function test_customer_order_form_is_public_but_admin_crud_pages_require_admin(): void
+    public function test_form_pemesanan_pelanggan_bersifat_publik_tetapi_halaman_crud_admin_memerlukan_akses_admin(): void
     {
         $this->get('/')->assertRedirect(route('home'));
         $this->get(route('home'))->assertOk();
@@ -43,7 +43,7 @@ class TopUpCrudTest extends TestCase
         $this->get(route('produk-topup.index'))->assertOk();
     }
 
-    public function test_customer_and_order_can_be_created_from_public_order_form_without_login(): void
+    public function test_pelanggan_dan_pemesanan_dapat_dibuat_dari_form_publik_tanpa_login(): void
     {
         $produk = ProdukTopUp::create([
             'kode_produk' => 'DM99',
@@ -71,7 +71,7 @@ class TopUpCrudTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_order_validation_rules_are_applied_on_public_form(): void
+    public function test_aturan_validasi_diterapkan_pada_form_pemesanan_publik(): void
     {
         $produk = ProdukTopUp::create([
             'kode_produk' => 'DM86',
@@ -93,7 +93,7 @@ class TopUpCrudTest extends TestCase
             ->assertSessionHasErrors(['produk_topup_id', 'jumlah']);
     }
 
-    public function test_custom_validation_messages_are_returned_for_public_order_and_product_crud(): void
+    public function test_pesan_validasi_indonesia_dikembalikan_untuk_pemesanan_publik_dan_crud_produk(): void
     {
         $this->from(route('home'))
             ->post(route('pemesanan.place'), [
@@ -133,7 +133,7 @@ class TopUpCrudTest extends TestCase
         ]);
     }
 
-    public function test_admin_cannot_create_customer_or_order_but_can_view_update_and_delete_them(): void
+    public function test_admin_tidak_dapat_membuat_pelanggan_atau_pemesanan_tetapi_dapat_melihat_mengubah_dan_menghapusnya(): void
     {
         $this->loginAsAdmin();
 
@@ -232,7 +232,7 @@ class TopUpCrudTest extends TestCase
         $this->assertDatabaseMissing('pelanggan', ['id' => $pelanggan->id]);
     }
 
-    public function test_admin_can_perform_full_crud_on_top_up_products(): void
+    public function test_admin_dapat_melakukan_crud_lengkap_pada_produk_top_up(): void
     {
         $this->loginAsAdmin();
 
@@ -271,7 +271,7 @@ class TopUpCrudTest extends TestCase
         $this->assertDatabaseMissing('produk_topup', ['id' => $produk->id]);
     }
 
-    public function test_authenticated_non_admin_cannot_access_admin_resources_or_mutate_them(): void
+    public function test_non_admin_yang_sudah_login_tidak_dapat_mengakses_atau_mengubah_sumber_daya_admin(): void
     {
         $customer = User::create([
             'name' => 'Customer Account',

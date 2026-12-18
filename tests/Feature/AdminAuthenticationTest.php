@@ -20,12 +20,12 @@ class AdminAuthenticationTest extends TestCase
         ]);
     }
 
-    public function test_admin_login_page_is_available_to_guests(): void
+    public function test_halaman_login_admin_tersedia_bagi_tamu(): void
     {
         $this->get(route('admin.login'))->assertOk();
     }
 
-    public function test_admin_can_login_with_valid_credentials(): void
+    public function test_admin_dapat_login_dengan_kredensial_valid(): void
     {
         $admin = $this->createAdmin();
 
@@ -37,7 +37,7 @@ class AdminAuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($admin);
     }
 
-    public function test_login_is_rejected_for_invalid_credentials(): void
+    public function test_login_ditolak_untuk_kredensial_tidak_valid(): void
     {
         $this->createAdmin();
 
@@ -52,7 +52,7 @@ class AdminAuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_non_admin_account_cannot_login_to_admin_panel(): void
+    public function test_akun_non_admin_tidak_dapat_login_ke_panel_admin(): void
     {
         User::create([
             'name' => 'Customer',
@@ -72,7 +72,7 @@ class AdminAuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_admin_logout_ends_session_and_protected_pages_require_login_again(): void
+    public function test_logout_admin_mengakhiri_sesi_dan_halaman_terlindungi_memerlukan_login_lagi(): void
     {
         $admin = $this->createAdmin();
 
@@ -86,7 +86,7 @@ class AdminAuthenticationTest extends TestCase
             ->assertRedirect(route('admin.login'));
     }
 
-    public function test_authenticated_admin_is_redirected_away_from_login_page(): void
+    public function test_admin_yang_sudah_login_dialihkan_dari_halaman_login(): void
     {
         $admin = $this->createAdmin();
 
