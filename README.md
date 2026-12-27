@@ -105,3 +105,54 @@ Data pelanggan dan pemesanan tidak dapat dibuat dari panel admin. Keduanya terbe
 Policy disimpan di `app/Policies` dan didaftarkan pada `AppServiceProvider`. Controller memanggil `Gate::authorize()` sebelum menjalankan operasi, sehingga request yang tidak diizinkan ditolak dengan HTTP 403. Direktif Blade `@can` digunakan agar tombol yang tidak diizinkan tidak ditampilkan; penyembunyian tombol ini hanya untuk antarmuka dan bukan pengganti pemeriksaan server-side.
 
 Feature test mencakup larangan membuat pelanggan dan pemesanan dari panel admin, keberhasilan pengelolaan produk, serta penolakan akses akun non-admin. Jalankan pengujian menggunakan `php artisan test`.
+
+
+## REST API SkinKu
+
+Aplikasi menyediakan REST API berbasis JSON untuk menghubungkan aplikasi web/mobile atau client lain dengan data SkinKu. API menggunakan endpoint berbasis resource, HTTP Method, validasi input, dan status code yang sesuai. Seluruh route API didaftarkan pada routes/api.php dan memiliki prefix /api.
+
+### Endpoint publik
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | /api/produk-topup | Mengambil katalog produk top up. |
+| GET | /api/produk-topup/{id} | Mengambil detail produk top up. |
+| POST | /api/pemesanan | Membuat order pelanggan dan data pelanggan terkait. |
+
+### Endpoint administrator
+
+Endpoint berikut membutuhkan HTTP Basic Authentication dengan email dan password akun admin. Di Postman, pilih tab Authorization lalu Basic Auth. Setiap request harus menyertakan header Accept: application/json. Gunakan HTTPS saat API diakses melalui jaringan publik.
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | /api/admin/pelanggan | Mengambil daftar pelanggan. |
+| GET | /api/admin/pelanggan/{id} | Mengambil detail pelanggan. |
+| PUT | /api/admin/pelanggan/{id} | Memperbarui pelanggan. |
+| DELETE | /api/admin/pelanggan/{id} | Menghapus pelanggan jika tidak memiliki pemesanan. |
+| GET | /api/admin/pemesanan | Mengambil daftar pemesanan. |
+| GET | /api/admin/pemesanan/{id} | Mengambil detail pemesanan. |
+| PUT | /api/admin/pemesanan/{id} | Memperbarui pemesanan. |
+| DELETE | /api/admin/pemesanan/{id} | Menghapus pemesanan. |
+| POST | /api/admin/produk-topup | Menambahkan produk. |
+| PUT | /api/admin/produk-topup/{id} | Memperbarui produk. |
+| DELETE | /api/admin/produk-topup/{id} | Menghapus produk jika tidak digunakan pesanan. |
+
+Pembuatan pelanggan dan pemesanan tidak disediakan pada kelompok endpoint admin. Data pelanggan dan pemesanan terbentuk melalui endpoint publik POST /api/pemesanan, sama seperti proses order pada aplikasi. Produk top up dapat dikelola penuh oleh admin. Endpoint daftar dan detail produk bersifat publik agar aplikasi client dapat menampilkan katalog.
+
+### Format response
+
+Response sukses dan gagal menggunakan struktur JSON yang konsisten, yaitu success, message, dan data. Response validasi menambahkan properti errors. Kode status yang digunakan antara lain 200 (berhasil), 201 (data dibuat), 401 (kredensial tidak valid), 403 (bukan admin), 404 (data tidak ditemukan), 409 (data masih memiliki relasi), dan 422 (validasi gagal).
+
+### Menjalankan dan memeriksa API
+
+Jalankan perintah berikut:
+
+    php artisan optimize:clear
+    php artisan route:list --path=api
+    php artisan serve
+
+Pengujian otomatis REST API:
+
+    php artisan test --filter=RestApiTest
+
+API tidak memerlukan package tambahan atau migration baru. Middleware Basic Auth memverifikasi email dan password admin untuk setiap request tanpa membuat sesi browser.
