@@ -101,6 +101,11 @@ class RestApiTest extends TestCase
             ->assertUnauthorized()
             ->assertJsonPath('success', false);
 
+        $this->createAdmin();
+        $this->withBasicAuth('api-admin@example.com', 'wrong-password')
+            ->getJson('/api/admin/pelanggan')
+            ->assertUnauthorized();
+
         User::create([
             'name' => 'Customer',
             'email' => 'customer-api@example.com',
