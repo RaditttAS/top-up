@@ -16,7 +16,7 @@ Route::post('/pemesanan', [PemesananController::class, 'store'])
 
 // Pengelolaan data hanya untuk administrator menggunakan HTTP Basic Auth.
 Route::prefix('admin')
-    ->middleware(['api.basic', 'admin.api'])
+    ->middleware(['throttle:60,1', 'api.basic', 'admin.api'])
     ->group(function () {
         // Pelanggan: read, update, delete. Tidak menyediakan endpoint create.
         Route::get('/pelanggan', [PelangganController::class, 'index']);
