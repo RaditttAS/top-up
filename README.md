@@ -121,7 +121,7 @@ Aplikasi menyediakan REST API berbasis JSON untuk menghubungkan aplikasi web/mob
 
 ### Endpoint administrator
 
-Endpoint berikut membutuhkan HTTP Basic Authentication dengan email dan password akun admin. Di Postman, pilih tab Authorization lalu Basic Auth. Setiap request harus menyertakan header Accept: application/json. Gunakan HTTPS saat API diakses melalui jaringan publik.
+Endpoint berikut dibatasi hingga 60 request per menit dan membutuhkan HTTP Basic Authentication dengan email dan password akun admin. Di Postman, pilih tab Authorization lalu Basic Auth. Setiap request harus menyertakan header Accept: application/json. Gunakan HTTPS saat API diakses melalui jaringan publik.
 
 | Method | Endpoint | Fungsi |
 |---|---|---|
