@@ -14,8 +14,18 @@ class AuthenticateApiBasic
 {
     public function handle(Request $request, Closure $next): Response
     {
+        $authorization = $request->header('Authorization', '');
         $email = $request->getUser();
         $password = $request->getPassword();
+
+        // Parse Authorization: Basic directly so this also works in PHP's test client.
+        if (is_string($authorization) && str_starts_with($authorization, 'Basic ')) {
+            $decoded = base64_decode(substr($authorization, 6), true);
+
+            if ($decoded !== false && str_contains($decoded, ':')) {
+                [$email, $password] = explode(':', $decoded, 2);
+            }
+        }
 
         $user = $email ? User::where('email', $email)->first() : null;
 
